@@ -1,21 +1,23 @@
-import { useState } from "react";
+import { useState, memo } from "react";
 
 function TodoItem({ todo, onToggle, onDelete, onEdit }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(todo.text);
-
+  console.log("🟣 TodoItem rendered:", todo.text);
   const handleSave = () => {
     if (!editText.trim()) return;
     onEdit(todo.id, editText);
     setIsEditing(false);
   };
 
+  const handleCancel = () => {
+    setEditText(todo.text);
+    setIsEditing(false);
+  };
+
   const handleKeyDown = (e) => {
     if (e.key === "Enter") handleSave();
-    if (e.key === "Escape") {
-      setEditText(todo.text);
-      setIsEditing(false);
-    }
+    if (e.key === "Escape") handleCancel();
   };
 
   return (
@@ -33,13 +35,7 @@ function TodoItem({ todo, onToggle, onDelete, onEdit }) {
           <button className="save-btn" onClick={handleSave}>
             Save
           </button>
-          <button
-            className="cancel-btn"
-            onClick={() => {
-              setEditText(todo.text);
-              setIsEditing(false);
-            }}
-          >
+          <button className="cancel-btn" onClick={handleCancel}>
             Cancel
           </button>
         </div>
@@ -57,7 +53,10 @@ function TodoItem({ todo, onToggle, onDelete, onEdit }) {
           <div className="item-actions">
             <button
               className="icon-btn edit-btn"
-              onClick={() => setIsEditing(true)}
+              onClick={() => {
+                setEditText(todo.text);
+                setIsEditing(true);
+              }}
               title="Edit task"
             >
               ✏️
@@ -76,4 +75,4 @@ function TodoItem({ todo, onToggle, onDelete, onEdit }) {
   );
 }
 
-export default TodoItem;
+export default memo(TodoItem);
